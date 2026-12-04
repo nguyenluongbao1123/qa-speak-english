@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "QA Speak — IT & Healthcare QA English",
   "short_name": "QA Speak",
-  "description": "Mobile-first IT & Healthcare QA English learning & Pass Gate test app synced with Jira KAN board.",
+  "description": "Mobile-first IT & Healthcare QA English learning, Bilingual AI Voice Coach & Pass Gate test app synced with Jira KAN board.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090d16",
@@ -10,10 +12,28 @@
   "categories": ["education", "productivity"],
   "icons": [
     {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

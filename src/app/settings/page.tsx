@@ -155,18 +155,20 @@ export default function SettingsPage() {
         )}
 
         <div className="grid grid-cols-1 gap-2 text-xs">
-          <div className="surface-soft p-3">
-            <p className="font-bold text-cyan-300">📱 iPhone (Safari)</p>
-            <p className="mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-              Mở link app bằng Safari → bấm nút <strong>Share (Chia sẻ ⬆️)</strong> → chọn{" "}
-              <strong>Add to Home Screen (Thêm vào MH chính)</strong>.
+          <div className="surface-soft space-y-1 p-3">
+            <p className="font-bold text-cyan-300">📱 iPhone — Safari (hoặc Chrome iOS)</p>
+            <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              1. Thoát chế độ <strong>Ẩn danh (Private)</strong> & mở trực tiếp trong <strong>Safari</strong> (không mở trong Zalo/Messenger).
+            </p>
+            <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              2. Bấm nút <strong>Chia sẻ (⬆️)</strong> ở cạnh dưới Safari (hoặc góc phải thanh URL trên Chrome iOS) → <strong>vuốt lên / bấm Xem thêm (⋯)</strong> → chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> → <strong>Thêm</strong>.
             </p>
           </div>
           <div className="surface-soft p-3">
-            <p className="font-bold text-emerald-300">🤖 Android (Chrome)</p>
+            <p className="font-bold text-emerald-300">🤖 Android (Google Chrome)</p>
             <p className="mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-              Mở bằng Chrome → bấm menu <strong>⋮</strong> góc phải → chọn{" "}
-              <strong>Install app (Cài đặt ứng dụng)</strong> để chạy toàn màn hình + dùng Mic.
+              Mở bằng Chrome (không ẩn danh) → bấm nút xanh ở trên hoặc menu <strong>⋮</strong> góc phải → chọn{" "}
+              <strong>Cài đặt ứng dụng (Install app)</strong>.
             </p>
           </div>
         </div>

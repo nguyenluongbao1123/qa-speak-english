@@ -85,6 +85,31 @@ pre,
   border-radius: 14px;
 }
 
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (display-mode: standalone) {
+  .safe-top {
+    padding-top: calc(env(safe-area-inset-top, 44px) + 6px);
+  }
+}
+
+.status-bar-shield {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: env(safe-area-inset-top, 0px);
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 50;
+  pointer-events: none;
+}
+
 .safe-bottom {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
 }

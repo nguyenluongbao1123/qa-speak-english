@@ -60,7 +60,8 @@ export default function RootLayout({
     >
       <body>
         <AppProvider>
-          <div className="app-shell">
+          <div className="app-shell safe-top">
+            <div className="status-bar-shield" aria-hidden="true" />
             <PinLockGate>
               <main className="page-pad-bottom">{children}</main>
               <BottomNav />

@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { BottomNav } from "@/components/BottomNav";
+import { PinLockGate } from "@/components/PinLockGate";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
@@ -55,8 +56,10 @@ export default function RootLayout({
       <body>
         <AppProvider>
           <div className="app-shell">
-            <main className="page-pad-bottom">{children}</main>
-            <BottomNav />
+            <PinLockGate>
+              <main className="page-pad-bottom">{children}</main>
+              <BottomNav />
+            </PinLockGate>
           </div>
         </AppProvider>
       </body>

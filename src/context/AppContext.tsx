@@ -25,15 +25,29 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+export interface ServerConfigStatus {
+  loaded: boolean;
+  pinRequired: boolean;
+  unlocked: boolean;
+  hasServerGemini: boolean;
+  hasServerJira: boolean;
+}
+
 interface AppContextValue {
   hydrated: boolean;
   progress: AppProgressState;
   settings: UserSettings;
+  serverConfig: ServerConfigStatus;
+  effectiveHasAi: boolean;
+  effectiveHasJira: boolean;
   todayMinutes: number;
   todayCompletedBlocks: string[];
   streak: number;
   canInstallPwa: boolean;
   triggerInstallPwa: () => Promise<void>;
+  refreshServerConfig: () => Promise<void>;
+  unlockWithPin: (pin: string) => Promise<{ ok: boolean; message: string }>;
+  lockApp: () => Promise<void>;
   updateSettings: (patch: Partial<UserSettings>) => void;
   setActiveModuleId: (moduleId: string) => void;
   toggleVocabMastered: (vocabId: string) => void;
@@ -59,8 +73,65 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [progress, setProgress] = useState<AppProgressState>(DEFAULT_PROGRESS);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [serverConfig, setServerConfig] = useState<ServerConfigStatus>({
+    loaded: false,
+    pinRequired: false,
+    unlocked: true,
+    hasServerGemini: false,
+    hasServerJira: false,
+  });
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+
+  const refreshServerConfig = useCallback(async () => {
+    try {
+      const res = await fetch("/api/config/status", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setServerConfig({
+          loaded: true,
+          pinRequired: Boolean(data.pinRequired),
+          unlocked: Boolean(data.unlocked),
+          hasServerGemini: Boolean(data.hasServerGemini),
+          hasServerJira: Boolean(data.hasServerJira),
+        });
+        return;
+      }
+    } catch {
+      // Offline fallback: allow offline study mode without blocking
+    }
+    setServerConfig((prev) => ({ ...prev, loaded: true }));
+  }, []);
+
+  const unlockWithPin = useCallback(
+    async (pin: string) => {
+      try {
+        const res = await fetch("/api/auth/pin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          return { ok: false, message: data.error || "Mã PIN không đúng." };
+        }
+        await refreshServerConfig();
+        return { ok: true, message: "Đã mở khóa!" };
+      } catch {
+        return { ok: false, message: "Không thể kết nối server để kiểm tra PIN." };
+      }
+    },
+    [refreshServerConfig]
+  );
+
+  const lockApp = useCallback(async () => {
+    try {
+      await fetch("/api/auth/pin", { method: "DELETE" });
+    } catch {
+      // ignore
+    }
+    await refreshServerConfig();
+  }, [refreshServerConfig]);
 
   useEffect(() => {
     const p = loadProgress();
@@ -68,6 +139,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProgress(p);
     setSettings(s);
     setHydrated(true);
+    void refreshServerConfig();
 
     // Register Service Worker for PWA install & offline shell
     if ("serviceWorker" in navigator) {
@@ -80,7 +152,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("beforeinstallprompt", onInstallPrompt);
     return () => window.removeEventListener("beforeinstallprompt", onInstallPrompt);
-  }, []);
+  }, [refreshServerConfig]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -369,15 +441,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const todayCompletedBlocks = todayLog?.completedBlockIds || [];
   const streak = useMemo(() => computeStreak(progress.dailyLogs), [progress.dailyLogs]);
 
+  const effectiveHasAi = Boolean(settings.geminiApiKey.trim()) || serverConfig.hasServerGemini;
+  const effectiveHasJira =
+    Boolean(settings.jiraEmail.trim() && settings.jiraApiToken.trim()) ||
+    serverConfig.hasServerJira;
+
   const value: AppContextValue = {
     hydrated,
     progress,
     settings,
+    serverConfig,
+    effectiveHasAi,
+    effectiveHasJira,
     todayMinutes,
     todayCompletedBlocks,
     streak,
     canInstallPwa: deferredPrompt !== null,
     triggerInstallPwa,
+    refreshServerConfig,
+    unlockWithPin,
+    lockApp,
     updateSettings,
     setActiveModuleId,
     toggleVocabMastered,

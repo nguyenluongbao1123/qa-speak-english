@@ -25,16 +25,14 @@ const PHASES = [
 ];
 
 export default function ModulesPage() {
-  const { progress, settings, syncAllJiraStatuses } = useApp();
+  const { progress, settings, effectiveHasJira, syncAllJiraStatuses } = useApp();
   const [filter, setFilter] = useState<FilterMode>("all");
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<{ ok: boolean; text: string } | null>(
     null
   );
 
-  const hasJiraToken = Boolean(
-    settings.jiraEmail.trim() && settings.jiraApiToken.trim()
-  );
+  const hasJiraToken = effectiveHasJira;
 
   const handleSync = async () => {
     setSyncing(true);

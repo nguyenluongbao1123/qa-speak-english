@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { isRequestAuthorized } from "@/lib/auth";
 import { callGeminiGenerate, DEFAULT_GEMINI_MODEL } from "@/lib/gemini";
 
 export const maxDuration = 30;
@@ -20,6 +21,10 @@ const RoleplayRequestSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isRequestAuthorized(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const parsed = RoleplayRequestSchema.safeParse(body);
     if (!parsed.success) {

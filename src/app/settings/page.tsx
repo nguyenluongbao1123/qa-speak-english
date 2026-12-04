@@ -10,8 +10,10 @@ import {
   KeyRound,
   Link2,
   Loader2,
+  Lock,
   Moon,
   RefreshCw,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
@@ -25,10 +27,14 @@ import { speakEnglish } from "@/lib/speech";
 export default function SettingsPage() {
   const {
     settings,
+    serverConfig,
+    effectiveHasAi,
+    effectiveHasJira,
     updateSettings,
     canInstallPwa,
     triggerInstallPwa,
     syncAllJiraStatuses,
+    lockApp,
     exportBackupJson,
     importBackupJson,
     resetProgress,
@@ -188,8 +194,17 @@ export default function SettingsPage() {
           Nhập Gemini API Key miễn phí để AI chấm sâu từng câu theo rubric Jira và đóng vai Dev/PM phản biện trực tiếp. Để trống vẫn chấm được bằng Offline Rubric Engine!
         </p>
 
+        {serverConfig.hasServerGemini && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span>Đã cấu hình sẵn GEMINI_API_KEY trên Server — không cần nhập lại trên điện thoại!</span>
+          </div>
+        )}
+
         <div className="space-y-2">
-          <label className="block text-xs font-semibold">Gemini API Key</label>
+          <label className="block text-xs font-semibold">
+            Gemini API Key {serverConfig.hasServerGemini ? "(tùy chọn ghi đè)" : ""}
+          </label>
           <div className="relative flex items-center">
             <input
               type={showGeminiKey ? "text" : "password"}
@@ -259,7 +274,7 @@ export default function SettingsPage() {
 
         <button
           type="button"
-          disabled={aiTesting || !settings.geminiApiKey.trim()}
+          disabled={aiTesting || !effectiveHasAi}
           onClick={handleTestGemini}
           className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-xs font-extrabold text-slate-950 transition-all active:scale-[0.98] disabled:opacity-45"
         >
@@ -308,6 +323,13 @@ export default function SettingsPage() {
         <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
           Không cần nhập cũng có thể bấm mở link ticket để tự kéo Done trên Jira. Nếu nhập Email + Atlassian API Token, app có thể đồng bộ trạng thái & bấm 1 chạm chuyển ticket sang Done + comment điểm!
         </p>
+
+        {serverConfig.hasServerJira && (
+          <div className="flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-300">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span>Đã cấu hình sẵn Jira Email & Token trên Server — dùng được 1-chạm ngay!</span>
+          </div>
+        )}
 
         <div className="space-y-2">
           <label className="block text-xs font-semibold">Jira Site URL</label>
@@ -373,7 +395,7 @@ export default function SettingsPage() {
 
         <button
           type="button"
-          disabled={jiraSyncing || !settings.jiraApiToken.trim()}
+          disabled={jiraSyncing || !effectiveHasJira}
           onClick={handleSyncJira}
           className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-xs font-bold text-cyan-300 transition-all active:scale-[0.98] disabled:opacity-45"
         >
@@ -400,6 +422,27 @@ export default function SettingsPage() {
           </p>
         )}
       </section>
+
+      {/* 3.5 PIN SECURITY LOCK STATUS */}
+      {serverConfig.pinRequired && (
+        <section className="surface-card space-y-2.5 border-emerald-500/30 p-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <h2 className="text-sm font-bold">Bảo mật mã PIN (HttpOnly Cookie)</h2>
+          </div>
+          <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            Ứng dụng đang được khóa bảo vệ bằng <code>APP_ACCESS_PIN</code> trên server. Phiên hiện tại đã mở khóa (hiệu lực 30 ngày).
+          </p>
+          <button
+            type="button"
+            onClick={() => void lockApp()}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-300 transition-all active:scale-95"
+          >
+            <Lock className="h-4 w-4" />
+            <span>Khóa app ngay (Đăng xuất phiên PIN)</span>
+          </button>
+        </section>
+      )}
 
       {/* 4. APPEARANCE & VOICE */}
       <section className="surface-card space-y-4 p-4">

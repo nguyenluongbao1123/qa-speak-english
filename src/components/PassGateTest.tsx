@@ -30,6 +30,8 @@ export function PassGateTest({ module }: PassGateTestProps) {
   const {
     settings,
     progress,
+    effectiveHasAi,
+    effectiveHasJira,
     recordAttempt,
     transitionJiraIssue,
     updateJiraStatusLocal,
@@ -57,10 +59,8 @@ export function PassGateTest({ module }: PassGateTestProps) {
   const [jiraBusy, setJiraBusy] = useState(false);
   const [jiraMsg, setJiraMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const hasAiKey = Boolean(settings.geminiApiKey.trim());
-  const hasJiraToken = Boolean(
-    settings.jiraEmail.trim() && settings.jiraApiToken.trim()
-  );
+  const hasAiKey = effectiveHasAi;
+  const hasJiraToken = effectiveHasJira;
   const previousAttempts = progress.attempts[module.id] || [];
 
   const toggleHint = (id: string) =>

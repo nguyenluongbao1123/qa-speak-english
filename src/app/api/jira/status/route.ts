@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { isRequestAuthorized } from "@/lib/auth";
 import { JiraStatus } from "@/types/curriculum";
 
 export const maxDuration = 30;
 
 const StatusRequestSchema = z.object({
-  baseUrl: z.string().url().optional(),
-  email: z.string().email().optional(),
+  baseUrl: z.string().optional(),
+  email: z.string().optional(),
   apiToken: z.string().optional(),
   keys: z.array(z.string()).optional(),
 });
@@ -24,6 +25,13 @@ function normalizeStatus(name: string): JiraStatus {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isRequestAuthorized(req)) {
+      return NextResponse.json(
+        { error: "Phiên đã khóa. Vui lòng nhập mã PIN để đồng bộ Jira." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const parsed = StatusRequestSchema.safeParse(body);
     if (!parsed.success) {
@@ -31,12 +39,12 @@ export async function POST(req: NextRequest) {
     }
 
     const baseUrl = (
-      parsed.data.baseUrl ||
-      process.env.JIRA_BASE_URL ||
+      parsed.data.baseUrl?.trim() ||
+      process.env.JIRA_BASE_URL?.trim() ||
       "https://luongbaonguyen12.atlassian.net"
     ).replace(/\/+$/, "");
-    const email = (parsed.data.email || process.env.JIRA_EMAIL || "").trim();
-    const apiToken = (parsed.data.apiToken || process.env.JIRA_API_TOKEN || "").trim();
+    const email = (parsed.data.email?.trim() || process.env.JIRA_EMAIL?.trim() || "");
+    const apiToken = (parsed.data.apiToken?.trim() || process.env.JIRA_API_TOKEN?.trim() || "");
     const keys = parsed.data.keys || [
       "KAN-20",
       "KAN-21",

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getModuleById } from "@/data";
+import { isRequestAuthorized } from "@/lib/auth";
 import { callGeminiGenerate, DEFAULT_GEMINI_MODEL, listAvailableGeminiModels } from "@/lib/gemini";
 import { evaluateOffline, TestSubmissionPayload } from "@/lib/offline-grader";
 import { PartGrade, TestAttemptResult } from "@/types/curriculum";
@@ -140,6 +141,13 @@ Return ONLY valid JSON matching this exact schema:
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isRequestAuthorized(req)) {
+      return NextResponse.json(
+        { ok: false, error: "Phiên đăng nhập đã khóa. Vui lòng nhập mã PIN để tiếp tục." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const parsed = EvaluateRequestSchema.safeParse(body);
     if (!parsed.success) {

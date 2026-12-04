@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck2, Layers, Mic, Settings2 } from "lucide-react";
+import { Bot, CalendarCheck2, Layers, Mic, Settings2 } from "lucide-react";
 
 const TABS = [
   { href: "/", label: "Hôm nay", icon: CalendarCheck2, match: (p: string) => p === "/" },
@@ -13,6 +13,12 @@ const TABS = [
     match: (p: string) => p.startsWith("/modules") || p.startsWith("/module/"),
   },
   {
+    href: "/coach",
+    label: "AI Gia sư",
+    icon: Bot,
+    match: (p: string) => p.startsWith("/coach"),
+  },
+  {
     href: "/drills",
     label: "Luyện nói",
     icon: Mic,
@@ -20,7 +26,7 @@ const TABS = [
   },
   {
     href: "/settings",
-    label: "Jira & Key",
+    label: "Cài đặt",
     icon: Settings2,
     match: (p: string) => p.startsWith("/settings"),
   },
@@ -38,7 +44,7 @@ export function BottomNav() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      <div className="grid grid-cols-4 px-2 pt-1.5">
+      <div className="grid grid-cols-5 px-1 pt-1.5">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           const Icon = tab.icon;
@@ -46,13 +52,13 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-1 transition-all active:scale-95"
+              className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-0.5 transition-all active:scale-95"
               style={{
                 color: active ? "var(--accent-emerald)" : "var(--text-muted)",
               }}
             >
               <span
-                className="flex h-8 w-12 items-center justify-center rounded-full transition-colors"
+                className="flex h-8 w-11 items-center justify-center rounded-full transition-colors"
                 style={{
                   backgroundColor: active
                     ? "rgba(16, 185, 129, 0.16)"
@@ -61,7 +67,7 @@ export function BottomNav() {
               >
                 <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.9} />
               </span>
-              <span className="text-[11px] font-semibold tracking-tight">
+              <span className="truncate text-[10px] font-semibold tracking-tight">
                 {tab.label}
               </span>
             </Link>

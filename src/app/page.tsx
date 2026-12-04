@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Award,
   BookOpen,
+  Bot,
   Calendar,
   CheckCircle2,
   ChevronDown,
@@ -245,6 +246,30 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* Quick Launch Bilingual AI Voice Coach */}
+      <Link
+        href="/coach"
+        className="surface-card flex items-center justify-between gap-3 p-3.5 transition-all active:scale-[0.99]"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(6,182,212,0.14), rgba(16,185,129,0.1))",
+          borderColor: "rgba(6, 182, 212, 0.35)",
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950">
+            <Bot className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold">Nói chuyện với AI Gia sư Song ngữ</p>
+            <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+              Luyện nói EN bằng Mic · Bí từ hỏi tiếng Việt, AI giải thích & sửa lỗi ngay
+            </p>
+          </div>
+        </div>
+        <ChevronRight className="h-5 w-5 shrink-0 text-cyan-400" />
+      </Link>
 
       {/* 60-Minute Daily Timer */}
       <StudyTimer />

@@ -1,5 +1,7 @@
 "use client";
 
+export type SpeechLang = "en-US" | "vi-VN";
+
 export function isTtsSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
@@ -9,31 +11,35 @@ export function stopSpeaking(): void {
   window.speechSynthesis.cancel();
 }
 
-export function speakEnglish(
+export function speakText(
   text: string,
-  rate = 0.95,
-  onEnd?: () => void
+  options?: { lang?: SpeechLang; rate?: number; onEnd?: () => void }
 ): void {
-  if (!isTtsSupported()) {
+  const lang = options?.lang ?? "en-US";
+  const rate = options?.rate ?? 0.95;
+  const onEnd = options?.onEnd;
+
+  if (!isTtsSupported() || !text.trim()) {
     onEnd?.();
     return;
   }
   window.speechSynthesis.cancel();
-  const cleanText = text.replace(/[`*_#]/g, "");
+  const cleanText = text.replace(/[`*_#]/g, "").trim();
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.lang = "en-US";
-  utterance.rate = Math.min(1.25, Math.max(0.7, rate));
+  utterance.lang = lang;
+  utterance.rate = Math.min(1.25, Math.max(0.65, rate));
   utterance.pitch = 1.0;
 
   const voices = window.speechSynthesis.getVoices();
+  const langPrefix = lang.slice(0, 2).toLowerCase();
   const preferred =
     voices.find(
       (v) =>
-        v.lang === "en-US" &&
-        /google|samantha|aria|jenny|natural|neural/i.test(v.name)
+        v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase() &&
+        /google|samantha|aria|jenny|hoaimy|namminh|linh|natural|neural/i.test(v.name)
     ) ||
-    voices.find((v) => v.lang.startsWith("en-US")) ||
-    voices.find((v) => v.lang.startsWith("en"));
+    voices.find((v) => v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase()) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
 
   if (preferred) {
     utterance.voice = preferred;
@@ -41,6 +47,14 @@ export function speakEnglish(
   utterance.onend = () => onEnd?.();
   utterance.onerror = () => onEnd?.();
   window.speechSynthesis.speak(utterance);
+}
+
+export function speakEnglish(
+  text: string,
+  rate = 0.95,
+  onEnd?: () => void
+): void {
+  speakText(text, { lang: "en-US", rate, onEnd });
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -88,19 +102,23 @@ export interface VoiceSession {
 }
 
 export function startVoiceCapture(callbacks: {
+  lang?: SpeechLang;
+  continuous?: boolean;
   onTranscript: (finalChunk: string, interim: string) => void;
   onError: (msg: string) => void;
   onEnd: () => void;
 }): VoiceSession | null {
   const Ctor = getRecognitionCtor();
   if (!Ctor) {
-    callbacks.onError("Trình duyệt chưa hỗ trợ nhận diện giọng nói (hãy dùng Chrome Android hoặc Safari iOS).");
+    callbacks.onError(
+      "Trình duyệt chưa hỗ trợ nhận diện giọng nói (hãy dùng Chrome Android hoặc Safari iOS qua HTTPS)."
+    );
     return null;
   }
 
   const rec = new Ctor();
-  rec.lang = "en-US";
-  rec.continuous = true;
+  rec.lang = callbacks.lang ?? "en-US";
+  rec.continuous = callbacks.continuous ?? true;
   rec.interimResults = true;
 
   rec.onresult = (event) => {
@@ -119,9 +137,9 @@ export function startVoiceCapture(callbacks: {
 
   rec.onerror = (ev) => {
     if (ev.error === "not-allowed") {
-      callbacks.onError("Vui lòng cấp quyền Microphone cho trình duyệt để luyện nói.");
+      callbacks.onError("Vui lòng cấp quyền Microphone cho trình duyệt để nói chuyện.");
     } else if (ev.error !== "no-speech" && ev.error !== "aborted") {
-      callbacks.onError(`Lỗi Mic (${ev.error}). Bạn vẫn có thể gõ trực tiếp.`);
+      callbacks.onError(`Lỗi Mic (${ev.error}). Bạn vẫn có thể gõ tin nhắn trực tiếp.`);
     }
   };
 

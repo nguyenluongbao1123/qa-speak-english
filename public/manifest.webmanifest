@@ -1,0 +1,19 @@
+{
+  "name": "QA Speak — IT & Healthcare QA English",
+  "short_name": "QA Speak",
+  "description": "Mobile-first IT & Healthcare QA English learning & Pass Gate test app synced with Jira KAN board.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
